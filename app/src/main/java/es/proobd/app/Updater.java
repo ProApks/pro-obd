@@ -17,7 +17,7 @@ import java.net.URL;
 final class Updater {
 
     static final String ACTION_STATUS = "es.proobd.app.INSTALL_STATUS";
-    private static final String BASE = "https://github.com/franciscoserranoadt/pro-obd/releases/download/ultima/";
+    private static final String BASE = "https://github.com/ProApks/pro-obd/releases/download/ultima/";
 
     static final class Info {
         final int code;

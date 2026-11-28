@@ -1,3 +1,2 @@
-Nuevo: móvil y coche sincronizados con el «Código Pro» (Ajustes → Móvil y coche): motor, corrección del consumo y la última lectura de averías.
-Pro OBD cuenta los kilómetros que hace el coche y se los pasa a Pro Garaje para tener los km reales.
-Los datos viajan cifrados: solo tus aparatos pueden leerlos.
+Las actualizaciones se descargan ahora desde la nueva casa de las apps Pro en GitHub (ProApks). No cambia nada al usar la app: tus datos y ajustes siguen igual.
+Código Pro: si el servidor de sincronización avisa de «demasiados envíos», la app espera una hora antes de volver a intentarlo, en vez de insistir.
