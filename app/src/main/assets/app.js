@@ -79,7 +79,8 @@
       $("b-temp").style.width = Math.max(0, Math.min(100, (t - 30) / 1)) + "%";
       if (t >= 110) { ct.className = "card alert"; ht.textContent = "¡Muy caliente! Para el coche en un sitio seguro."; $("b-temp").style.background = "var(--bad)"; }
       else if (t >= 104) { ct.className = "card warn"; ht.textContent = "Más caliente de lo normal"; $("b-temp").style.background = "var(--warn)"; }
-      else if (t < 70) { ct.className = "card cold"; ht.textContent = "Motor frío: no lo fuerces todavía"; $("b-temp").style.background = "var(--cold)"; }
+      else if (t < 60) { ct.className = "card cold"; ht.textContent = "Motor frío: no lo fuerces todavía"; $("b-temp").style.background = "var(--cold)"; }
+      else if (t < 80) { ct.className = "card"; ht.textContent = "Calentando: todavía no está a su temperatura"; $("b-temp").style.background = "var(--acc)"; }
       else { ct.className = "card good"; ht.textContent = "Temperatura normal"; $("b-temp").style.background = "var(--ok)"; }
     }
 
@@ -93,23 +94,31 @@
     $("v-load").textContent = d.load == null ? "--" : fmt(d.load) + " %";
     if (d.fuelLevel != null) { $("r-level").hidden = false; $("v-level").textContent = fmt(d.fuelLevel) + " %"; }
 
-    // Batería
+    // Batería (Nissan con carga inteligente: el alternador carga sobre todo al soltar el acelerador o frenar)
     var v = d.volts, cb = $("c-batt"), hb = $("h-batt");
     $("v-batt").textContent = fmt(v, 1);
+    var now = Date.now(), running = (d.rpm || 0) > 400;
+    if (!running) batt.runStart = 0;
+    else if (!batt.runStart) batt.runStart = now;
     if (v == null) { cb.className = "card"; hb.textContent = ""; }
-    else {
-      var running = (d.rpm || 0) > 400;
-      if (running) {
-        if (v >= 13.2 && v <= 14.9) { cb.className = "card good"; hb.textContent = "El alternador carga bien"; }
-        else if (v > 14.9) { cb.className = "card alert"; hb.textContent = "Carga demasiado alta: revisa el alternador"; }
-        else { cb.className = "card warn"; hb.textContent = "Carga baja con el motor en marcha"; }
-      } else {
-        if (v >= 12.4) { cb.className = "card good"; hb.textContent = "Batería bien"; }
-        else if (v >= 12.0) { cb.className = "card warn"; hb.textContent = "Batería algo baja"; }
-        else { cb.className = "card alert"; hb.textContent = "Batería baja: puede que no arranque"; }
-      }
+    else if (running) {
+      if (v >= 13.2) { batt.lastCharge = now; batt.max = Math.max(batt.max || 0, v); }
+      var maxTxt = batt.max ? " (máx. " + fmt(batt.max, 1) + " V)" : "";
+      var recent = batt.lastCharge && now - batt.lastCharge < 15 * 60000;
+      var running15 = now - batt.runStart > 15 * 60000;
+      if (v > 15.0) { cb.className = "card alert"; hb.textContent = "Carga demasiado alta: revisa el alternador"; }
+      else if (v < 11.5) { cb.className = "card alert"; hb.textContent = "Muy baja con el motor en marcha: revisa el alternador"; }
+      else if (v >= 13.2) { cb.className = "card good"; hb.textContent = "Cargando ahora (carga inteligente)"; }
+      else if (recent) { cb.className = "card good"; hb.textContent = "Carga inteligente: carga al soltar el acelerador" + maxTxt; }
+      else if (running15) { cb.className = "card warn"; hb.textContent = "No ha cargado en 15 min: revisa el alternador"; }
+      else { cb.className = "card"; hb.textContent = "Carga inteligente: cargará al soltar el acelerador o frenar"; }
+    } else {
+      if (v >= 12.4) { cb.className = "card good"; hb.textContent = "Batería bien"; }
+      else if (v >= 12.0) { cb.className = "card warn"; hb.textContent = "Batería algo baja"; }
+      else { cb.className = "card alert"; hb.textContent = "Batería baja: puede que no arranque"; }
     }
   }
+  var batt = { runStart: 0, lastCharge: 0, max: 0 };
 
   $("btnTrip").onclick = function () {
     confirmBox("Reiniciar viaje", "Se ponen a cero los kilómetros y los litros del viaje.", "Reiniciar", function () {
@@ -248,7 +257,7 @@
     var rpm = speed < 2 ? 780 : 1300 + speed * 22 + 300 * Math.sin(demoT / 3);
     var lph = speed < 2 ? 0.7 : 2 + speed * 0.055 + 1.5 * Math.max(0, Math.sin(demoT / 3));
     demoTrip.km += speed * 0.5 / 3600; demoTrip.l += lph * 0.5 / 3600;
-    onData({ speed: speed, rpm: rpm, coolant: Math.min(91, 60 + demoT * 0.6), volts: 14.1, load: 35 + 20 * Math.sin(demoT / 4),
+    onData({ speed: speed, rpm: rpm, coolant: Math.min(91, 60 + demoT * 0.6), volts: (Math.sin(demoT / 9) < -0.2 ? 13.6 : 11.9), load: 35 + 20 * Math.sin(demoT / 4),
       lph: lph, l100: speed >= 5 ? lph / speed * 100 : null, tripKm: demoTrip.km, tripL: demoTrip.l });
   }
   $("demo").onchange = function () { setDemo($("demo").checked); };

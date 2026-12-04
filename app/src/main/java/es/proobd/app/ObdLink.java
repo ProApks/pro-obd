@@ -292,7 +292,7 @@ final class ObdLink {
                     if (b != null && b.length >= 1) iat = b[0] - 40;
                 }
             }
-            if (cycle % 5 == 0) {
+            if (cycle % 2 == 0) {  // a menudo: la carga inteligente sube la tensión solo unos segundos
                 double v = ObdParse.volts(send("ATRV", 1500));
                 if (!Double.isNaN(v)) volts = v;
             }

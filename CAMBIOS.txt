@@ -1,2 +1,5 @@
-Las actualizaciones se descargan ahora desde la nueva casa de las apps Pro en GitHub (ProApks). No cambia nada al usar la app: tus datos y ajustes siguen igual.
-Código Pro: si el servidor de sincronización avisa de «demasiados envíos», la app espera una hora antes de volver a intentarlo, en vez de insistir.
+• Batería adaptada a la carga inteligente del Nissan: con el motor en marcha ya no avisa por estar en 11,8–12 V. Ahora muestra «Cargando ahora» al soltar el acelerador o frenar, y la tensión máxima del viaje.
+• Solo avisa si la tensión baja de 11,5 V con el motor en marcha, si pasa de 15 V, o si en 15 minutos no ha cargado ni una vez.
+• La batería se lee más a menudo, para no perderse las subidas de carga.
+• Temperatura: entre 60 y 80 °C pone «Calentando».
+• En el móvil tumbado, el panel cabe entero.

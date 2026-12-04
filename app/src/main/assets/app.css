@@ -118,3 +118,14 @@ pre#log { background: #05080c; border: 1px solid var(--line); border-radius: 10p
 .modal .btns { justify-content: flex-end; }
 .toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%) translateY(20px); background: #222d3b; border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
+
+/* Móvil tumbado (poca altura): todo un poco más compacto para que quepa la franja de abajo */
+@media (orientation: landscape) and (max-height: 500px) {
+  .grid { gap: 6px; }
+  .card { padding: 6px 12px; border-radius: 14px; }
+  .lbl { font-size: 11px; }
+  .sub, .hint { font-size: 11px; margin-top: 2px; }
+  .val { font-size: clamp(28px, 4.6vw, 52px); }
+  .card.small { padding: 4px 12px; }
+  .row, .link { font-size: 12px; padding: 1px 0; }
+}
